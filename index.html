@@ -195,6 +195,25 @@ input[type=date]{color-scheme:dark}
 .vst.ed{cursor:pointer;outline:1px dashed var(--ln)}
 a.vst{color:inherit;text-decoration:none}
 a.vst:hover{background:#23252b}
+
+/* ---- Sleep ---- */
+input[type=time]{color-scheme:dark}
+.slcd{display:flex;flex-direction:column;gap:12px}
+.slt{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.slt label{display:flex;flex-direction:column;gap:6px}
+.slt input{font-size:16px}
+.slq{display:flex;gap:4px}
+.slq button{flex:1;min-width:0;padding:11px 0;font-size:13px;border-radius:8px}
+.slch{display:flex;flex-wrap:wrap;gap:8px}
+.slch .t{padding:9px 14px;font-size:13px}
+textarea.tx.sln{font-size:16px;min-height:72px}
+.slst{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slst>div{display:flex;flex-direction:column;gap:4px}
+.slrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.slrow>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.slrow .fv{font-size:18px}
+.slr{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
+.slr input{font-size:16px}
 </style>
 </head>
 <body>
@@ -305,6 +324,7 @@ function render(){
   if(app==='reflect'){rfRender();return}
   if(app==='goals'){glRender();return}
   if(app==='vision'){vsRender();return}
+  if(app==='sleep'){slRender();return}
   const c=cur();
   if(ten&&prof&&!pf())prof=null;
   $('#hd').innerHTML=`<h1>${ten?`<button class="back" onclick="${prof?'prof=null':'ten=false;edit=false'};render()">‹</button><span id="ttl">${prof?esc((pf().name||'').trim()||'Untitled'):'What 10/10 looks like'}</span>`:desc?`<button class="back" onclick="desc=false;render()">‹</button>Description`:c?`<button class="back" onclick="${focus?'path=[];render()':'up()'}">‹</button>${focus?'Focus':esc(c.name)}`:focus?'Focus':'Priorities'}</h1>
@@ -674,7 +694,8 @@ const APPS=[
   {id:'time',n:'Time',i:SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')},
   {id:'reflect',n:'Reflect',i:SV('<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M10 8h5M10 12h5"/>')},
   {id:'goals',n:'Goals',i:SV('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>')},
-  {id:'vision',n:'Vision',i:SV('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}
+  {id:'vision',n:'Vision',i:SV('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')},
+  {id:'sleep',n:'Sleep',i:SV('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>')}
 ];
 function menu(){
   const o=$('#ap');if(o){o.remove();return}
@@ -1005,7 +1026,7 @@ const VS=()=>data.vision||(data.vision={text:VTXT});
 const VDEF={
 'MK Chess':'https://mkchess.co.uk/assets/images/image18.svg?v=5de59123',
 'MK Ride':'https://mkride.co.uk/assets/images/image01.png?v=560ff897',
-'MK Food':'data:image/png;base64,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'
+'MK Food':null
 };
 const VLINK={'MK Chess':'https://mkchess.co.uk','MK Food':'https://mkfood.co.uk','MK Ride':'https://mkride.co.uk'};
 let vsCur=null;
@@ -1035,10 +1056,83 @@ function vsGo(){
 }
 function vsClose(){const z=$('#vsv');if(z)z.remove()}
 
+// ===== SLEEP: daily sleep log — when you slept, perceived quality, and the factors that influence it =====
+const SLF=[['caf','Caffeine after midday'],['alc','Alcohol'],['meal','Large meal close to bed'],['scr','Screens in bed'],['str','Stress or racing mind'],['ex','Exercised today'],['sun','Morning daylight'],['wind','Wind-down routine'],['env','Cool, dark, quiet room'],['nap','Daytime nap']];
+let slDay=null, slEdit=false; // slDay null = today (each night is filed under the morning you woke up)
+const SLP=()=>{const S=data.sleep||(data.sleep={});if(!S.log)S.log={};if(!S.factors)S.factors=SLF.map(([id,name])=>({id,name}));return S};
+const slKey=()=>slDay||dk(Date.now());
+const slAvg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const slC=q=>`hsl(${q*12},55%,52%)`;
+const slMin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
+const slDur=e=>{if(!e)return null;const b=slMin(e.bed),w=slMin(e.wake);if(b==null||w==null||b===w)return null;let d=w-b;if(d<0)d+=1440;return d*6e4};
+const slN=e=>!!(e&&(e.bed||e.wake||e.q>0||(e.f||[]).length||(e.n||'').trim()));
+const slDays=(k,n)=>{const a=[];for(let i=n-1;i>=0;i--){const d=new Date(d0(k));d.setDate(d.getDate()-i);a.push(dk(d.getTime()))}return a};
+function slEnt(){const L=SLP().log,k=slKey();return L[k]||(L[k]={f:[]})}
+function slClean(){const L=SLP().log,k=slKey();if(L[k]&&!slN(L[k]))delete L[k]}
+function slSet(f,v){const e=slEnt();if(v===''||v==null)delete e[f];else e[f]=v;slClean();save()}
+function slT(f,v){slSet(f,v);slPaint()} // times update the numbers in place, so the time picker is never closed on you
+function slNote(v){slSet('n',v);slPaint()}
+function slQ(q){const e=slEnt();if(e.q===q)delete e.q;else e.q=q;slClean();save();slRender(true)}
+function slTog(id){const e=slEnt(),f=e.f||(e.f=[]),i=f.indexOf(id);if(i<0)f.push(id);else f.splice(i,1);slClean();save();slRender(true)}
+function slNav(n){const d=new Date(d0(slKey()));d.setDate(d.getDate()+n);const k=dk(d.getTime());if(k>dk(Date.now()))return;slDay=k===dk(Date.now())?null:k;slRender()}
+function slGo(k){slDay=k===dk(Date.now())?null:k;slRender()}
+function slEd(){slEdit=!slEdit;slRender()}
+function slFN(id,v){const f=SLP().factors.find(x=>x.id===id);if(f){f.name=v.trim()||'Untitled';save()}}
+function slFD(id){const S=SLP(),f=S.factors.find(x=>x.id===id);if(!f||!confirm('Delete "'+(f.name||'Untitled')+'"? It will disappear from your nights and from the insights.'))return;S.factors=S.factors.filter(x=>x.id!==id);save();slRender(true)}
+function slFA(){const S=SLP(),id=uid();S.factors.push({id,name:''});save();slRender(true);setTimeout(()=>{const i=$('#sf-'+id);if(i){i.focus();i.scrollIntoView({block:'center'})}},0)}
+function slRender(keep){
+  const old=$('#mn .tkw'),st=keep&&old?old.scrollTop:0,SL=SLP(),k=slKey(),today=!slDay,m=$('#mn');
+  $('#hd').innerHTML=`<h1>Sleep</h1><button class="t ic ${slEdit?'on':''}" onclick="slEd()" title="${slEdit?'Done':'Edit factors'}">${slEdit?CHECK:PEN}</button>${GRIDB}<span class="dot" onclick="settings()"></span>`;
+  dots();
+  if(slEdit){
+    m.innerHTML=`<div class="tkw"><div class="card slcd"><b>Factors</b><span class="tks">The things you tick each day that might change how you sleep. Rename, delete or add your own.</span>${SL.factors.map(f=>`<div class="slr"><input id="sf-${f.id}" value="${esc(f.name||'')}" placeholder="Factor" enterkeyhint="done" onkeydown="if(event.key==='Enter')this.blur()" onchange="slFN('${f.id}',this.value)"><button class="x" onclick="slFD('${f.id}')" aria-label="Delete">×</button></div>`).join('')}<button class="t add" onclick="slFA()" style="align-self:flex-start;margin:4px 0 0">+ Add factor</button></div></div>`;
+    if(st)m.querySelector('.tkw').scrollTop=st;
+    return}
+  const e=SL.log[k]||{},q=e.q||0,on=new Set(e.f||[]),fs=SL.factors.filter(f=>(f.name||'').trim());
+  m.innerHTML=`<div class="tkw"><div class="tknav"><button class="t ic" onclick="slNav(-1)" aria-label="Previous day">‹</button><b>${rfLbl(k)}</b><button class="t ic" onclick="slNav(1)" aria-label="Next day" ${today?'disabled':''}>›</button></div>
+    <div class="tks" style="text-align:center">${today?'Last night’s sleep':'The night that ended on this morning'}</div>
+    <div class="card slcd"><div class="slt"><label class="tks">Fell asleep<input type="time" value="${e.bed||''}" onchange="slT('bed',this.value)"></label><label class="tks">Woke up<input type="time" value="${e.wake||''}" onchange="slT('wake',this.value)"></label></div><span class="tks" id="sldur"></span></div>
+    <div class="card slcd"><div class="tkr"><b>Sleep quality</b><span class="tkv">${q?q+' / 10':'Not rated'}</span></div><div class="slq">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="t" ${q===n?`style="background:${slC(n)};border-color:${slC(n)};color:#101114"`:''} onclick="slQ(${n})">${n}</button>`).join('')}</div><span class="tks">How rested you felt. 1 is awful, 10 is perfect.</span></div>
+    <div class="card slcd"><b>What affected it</b><span class="tks">Tick everything that applied to the day and evening before.</span><div class="slch">${fs.length?fs.map(f=>`<button class="t ${on.has(f.id)?'on':''}" onclick="slTog('${f.id}')">${esc(f.name)}</button>`).join(''):'<span class="tks">Tap the pencil to add factors.</span>'}</div></div>
+    <textarea class="tx sln" placeholder="Anything else worth noting? (optional)" oninput="slNote(this.value);grow(this)">\n${esc(e.n||'')}</textarea>
+    <div class="card slcd" id="slsum"></div><div class="card slcd" id="slins"></div></div>`;
+  const w=m.querySelector('.tkw');if(st)w.scrollTop=st;
+  m.querySelectorAll('textarea.tx').forEach(grow);
+  slPaint();
+}
+function slPaint(){ // fills the duration line, the 7-night stats, the 14-night chart and the factor insights
+  if(app!=='sleep'||slEdit)return;
+  const SL=SLP(),L=SL.log,k=slKey(),today=!slDay,dd=$('#sldur'),s=$('#slsum'),n=$('#slins');
+  if(dd){const du=slDur(L[k]);dd.textContent=du?tkF(du)+' asleep':'Add both times to see how long you slept.'}
+  if(s){
+    const es=slDays(k,7).map(x=>L[x]).filter(Boolean),du=es.map(slDur).filter(x=>x),qs=es.map(x=>x.q).filter(x=>x>0);
+    s.innerHTML=`<b>Trends${today?'':' · to '+fd(d0(k))}</b>
+      <div class="slst"><div><span class="tks">7-night avg asleep</span><span class="fv">${du.length?tkF(slAvg(du)):'–'}</span></div><div><span class="tks">7-night avg quality</span><span class="fv">${qs.length?fmt(slAvg(qs))+'<span class="tks"> / 10</span>':'–'}</span></div><div><span class="tks">Nights logged</span><span class="fv">${es.length}<span class="tks"> / 7</span></span></div></div>
+      <div id="slc"></div><span class="tks">Last 14 nights. Bar height is time asleep and colour is quality, red low to green high. Tap a bar to open that night.</span>`;
+    const c=$('#slc'),days=slDays(k,14),W=c.clientWidth||320,H=150,T=12,B=22,h=H-T-B,bw=W/14,dr=days.map(x=>slDur(L[x])),mx=Math.max(10,Math.ceil(Math.max(0,...dr.map(x=>x||0))/H1)),Y=v=>T+h-v/mx*h;
+    c.innerHTML=`<svg width="${W}" height="${H}" style="display:block"><line x1="0" x2="${W}" y1="${T+h}" y2="${T+h}" stroke="var(--ln)"/><line x1="0" x2="${W}" y1="${Y(8)}" y2="${Y(8)}" stroke="var(--mu)" stroke-dasharray="3 4" opacity=".6"/><text x="${W}" y="${Y(8)-4}" text-anchor="end" class="ax">8h</text>`+
+      days.map((x,i)=>{
+        const e=L[x],d=dr[i],xc=i*bw+bw/2,col=e&&e.q>0?slC(e.q):'#8a8f9c',last=i===13;let b='';
+        if(d){const y=Y(Math.min(d/H1,mx));b=`<rect x="${i*bw+bw*.2}" y="${y}" width="${bw*.6}" height="${T+h-y}" rx="4" fill="${col}" ${last?'stroke="#eef0f4" stroke-width="1.5"':''}/>`}
+        else if(e)b=`<circle cx="${xc}" cy="${T+h-4}" r="3.5" fill="${col}"/>`;
+        return b+`<text x="${xc}" y="${H-6}" text-anchor="middle" class="ax" ${last?'style="fill:var(--fg)"':''}>${'SMTWTFS'[new Date(d0(x)).getDay()]}</text><rect x="${i*bw}" y="0" width="${bw}" height="${H}" fill="transparent" style="cursor:pointer" onclick="slGo('${x}')"/>`}).join('')+`</svg>`;
+  }
+  if(n){
+    const es=Object.values(L).filter(x=>x&&x.q>0);
+    const rows=SL.factors.filter(f=>(f.name||'').trim()).map(f=>{
+      const w=es.filter(x=>(x.f||[]).includes(f.id)),o=es.filter(x=>!(x.f||[]).includes(f.id));
+      if(w.length<3||o.length<3)return null;
+      const a=slAvg(w.map(x=>x.q)),b=slAvg(o.map(x=>x.q));
+      return{f,d:a-b,a,b,w:w.length,o:o.length}}).filter(Boolean).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+    n.innerHTML=`<b>What is affecting your sleep</b><span class="tks">Average quality on nights with a factor against nights without it. It shows a pattern, not proof.</span>`+
+      (rows.length?rows.map(r=>`<div class="slrow"><div><b style="font-size:14px">${esc(r.f.name)}</b><span class="tks">${fmt(r.a)} with it (${r.w} nights) · ${fmt(r.b)} without (${r.o})</span></div><span class="fv ${r.d<0?'neg':'pos'}">${r.d<0?'−':'+'}${Math.abs(r.d).toFixed(1)}</span></div>`).join(''):`<span class="tks">Needs at least 3 rated nights with a factor and 3 without it. ${es.length} rated so far, keep logging.</span>`);
+  }
+}
+
 function flush(){if(LS.getItem('pri_dirty')){clearTimeout(timer);push()}} // push at once when the page is hidden/closed or the connection returns
 addEventListener('pagehide',flush);addEventListener('online',flush);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});
-addEventListener('resize',()=>{if(!edit&&!desc)render()});
+addEventListener('resize',()=>{const a=document.activeElement;if(a&&a.matches&&a.matches('#mn input,#mn textarea,#mn select'))return;if(!edit&&!desc)render()});
 render();init();
 </script>
 </body>
