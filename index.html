@@ -214,6 +214,7 @@ textarea.tx.sln{font-size:16px;min-height:72px}
 .slrow .fv{font-size:18px}
 .slr{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
 .slr input{font-size:16px}
+.gys{background:#181a1f;border:1px solid var(--ln);color:var(--fg);font:inherit;font-size:16px;padding:9px 8px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -325,6 +326,7 @@ function render(){
   if(app==='goals'){glRender();return}
   if(app==='vision'){vsRender();return}
   if(app==='sleep'){slRender();return}
+  if(app==='gym'){gyRender();return}
   const c=cur();
   if(ten&&prof&&!pf())prof=null;
   $('#hd').innerHTML=`<h1>${ten?`<button class="back" onclick="${prof?'prof=null':'ten=false;edit=false'};render()">‹</button><span id="ttl">${prof?esc((pf().name||'').trim()||'Untitled'):'What 10/10 looks like'}</span>`:desc?`<button class="back" onclick="desc=false;render()">‹</button>Description`:c?`<button class="back" onclick="${focus?'path=[];render()':'up()'}">‹</button>${focus?'Focus':esc(c.name)}`:focus?'Focus':'Priorities'}</h1>
@@ -695,7 +697,8 @@ const APPS=[
   {id:'reflect',n:'Reflect',i:SV('<path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M6 3v18M10 8h5M10 12h5"/>')},
   {id:'goals',n:'Goals',i:SV('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>')},
   {id:'vision',n:'Vision',i:SV('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')},
-  {id:'sleep',n:'Sleep',i:SV('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>')}
+  {id:'sleep',n:'Sleep',i:SV('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>')},
+  {id:'gym',n:'Gym',i:SV('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>')}
 ];
 function menu(){
   const o=$('#ap');if(o){o.remove();return}
@@ -1128,6 +1131,63 @@ function slPaint(){ // fills the duration line, the 7-night stats, the 14-night 
       (rows.length?rows.map(r=>`<div class="slrow"><div><b style="font-size:14px">${esc(r.f.name)}</b><span class="tks">${fmt(r.a)} with it (${r.w} nights) · ${fmt(r.b)} without (${r.o})</span></div><span class="fv ${r.d<0?'neg':'pos'}">${r.d<0?'−':'+'}${Math.abs(r.d).toFixed(1)}</span></div>`).join(''):`<span class="tks">Needs at least 3 rated nights with a factor and 3 without it. ${es.length} rated so far, keep logging.</span>`);
   }
 }
+
+// ===== GYM: current personal bests per exercise, with the date each was achieved =====
+const GYU=['kg','lb','reps','sec','min','km'];
+let gyEdit=false;
+const GY=()=>{const G=data.gym||(data.gym={ex:[]});if(!G.ex)G.ex=[];G.ex.forEach(x=>{if(!x.h)x.h=[]});return G};
+const gyW=u=>u==='kg'||u==='lb';
+const gn=n=>(+(+n).toFixed(2)).toString();
+const gyV=(x,e)=>gn(e.v)+' '+x.u+(e.r&&gyW(x.u)?' × '+e.r:'');
+const gyAgo=t=>{const n=Math.round((d0(dk(Date.now()))-d0(dk(t)))/864e5);return n<=0?'Today':n===1?'Yesterday':n<30?n+' days ago':n<365?Math.round(n/30)+' months ago':(n/365).toFixed(1).replace(/\.0$/,'')+' years ago'};
+const gyCur=x=>x.h.length?x.h[x.h.length-1]:null;
+const gyFind=id=>GY().ex.find(x=>x.id===id);
+function gyRender(){
+  const G=GY(),m=$('#mn');
+  $('#hd').innerHTML=`<h1>Gym</h1><button class="t ic" onclick="gyNew()" title="Add exercise" aria-label="Add exercise"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="t ic ${gyEdit?'on':''}" onclick="gyEd()" title="${gyEdit?'Done':'Edit'}">${gyEdit?CHECK:PEN}</button>${GRIDB}<span class="dot" onclick="settings()"></span>`;
+  dots();
+  if(!G.ex.length){m.innerHTML=`<div class="tkw"><div class="card" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><span class="tks">Add an exercise with your current personal best and the date you hit it.</span><button class="t" onclick="gyNew()">+ Add your first exercise</button></div></div>`;return}
+  if(gyEdit){
+    m.innerHTML=`<div class="tkw">`+G.ex.map(x=>`<div class="slr"><input value="${esc(x.name)}" placeholder="Exercise" enterkeyhint="done" onkeydown="if(event.key==='Enter')this.blur()" onchange="gyRen('${x.id}',this.value)"><select class="gys" onchange="gyUnit('${x.id}',this.value)">${GYU.map(u=>`<option ${u===x.u?'selected':''}>${u}</option>`).join('')}</select><button class="x" onclick="gyDel('${x.id}')" aria-label="Delete">×</button></div>`).join('')+`<button class="t add" onclick="gyNew()" style="align-self:flex-start">+ Add exercise</button></div>`;
+    return}
+  const l=G.ex.slice().sort((a,b)=>((gyCur(b)||{t:0}).t)-((gyCur(a)||{t:0}).t));
+  m.innerHTML=`<div class="tkw">`+l.map(x=>{
+    const c=gyCur(x),p=x.h.length>1?x.h[x.h.length-2]:null;
+    return `<div class="card fe" style="--c:#5fb87a"><b style="font-size:16px">${esc(x.name)||'Untitled'}</b>`+
+      (c?`<span class="big" style="font-size:30px">${gyV(x,c)}</span><span class="tks">${fd(c.t,1)} · ${gyAgo(c.t)}</span>${p?`<span class="tks">Previous: ${gyV(x,p)} · ${fd(p.t,1)}</span>`:''}`:`<span class="tks">No personal best logged yet.</span>`)+
+      `<div class="tkq"><button class="t" onclick="gyPB('${x.id}')">New PB</button>${x.h.length?`<button class="t" onclick="gyHist('${x.id}')">History</button>`:''}</div></div>`}).join('')+`</div>`;
+}
+function gyEd(){gyEdit=!gyEdit;gyRender()}
+function gyRen(id,v){const x=gyFind(id);if(x){x.name=v.trim();save()}}
+function gyUnit(id,v){const x=gyFind(id);if(x){x.u=v;save()}}
+function gyDel(id){const x=gyFind(id);if(!x||!confirm('Delete "'+(x.name||'Untitled')+'" and all its personal bests?'))return;data.gym.ex=GY().ex.filter(e=>e.id!==id);save();gyRender()}
+function gyUi(u){const r=$('#gyr');if(r)r.style.display=gyW(u)?'':'none'} // reps only make sense for weights
+function gyForm(){const t=dk(Date.now());return `<input id="gyv" type="number" inputmode="decimal" min="0" step="any" placeholder="Personal best"><input id="gyr" type="number" inputmode="numeric" min="1" placeholder="Reps (optional)"><input id="gyd" type="date" value="${t}" max="${t}">`}
+function gyEntry(u){
+  const v=parseFloat($('#gyv').value),d=$('#gyd').value,r=parseInt($('#gyr').value);
+  if(!(v>0)||!d){alert('Enter a personal best and a date.');return null}
+  const e={id:uid(),t:new Date(d+'T12:00').getTime(),v};
+  if(r>0&&gyW(u))e.r=r;
+  return e}
+function gyNew(){
+  $('#md').innerHTML=`<div class="modal" onclick="if(event.target===this)this.remove()"><div class="box"><b style="font-size:15px">New exercise</b><p>Enter your current personal best and the day you achieved it.</p><input id="gyn" placeholder="Exercise (e.g. Bench press)"><select id="gyu" onchange="gyUi(this.value)">${GYU.map(u=>`<option>${u}</option>`).join('')}</select>${gyForm()}<div class="btns"><button class="t" onclick="gySave()">Save</button><button class="t" onclick="$('#md').innerHTML=''">Cancel</button></div></div></div>`;
+  setTimeout(()=>{const i=$('#gyn');if(i)i.focus()},0);
+}
+function gySave(){
+  const nm=$('#gyn').value.trim();if(!nm){alert('Enter an exercise name.');return}
+  const u=$('#gyu').value,e=gyEntry(u);if(!e)return;
+  GY().ex.push({id:uid(),name:nm,u,h:[e]});$('#md').innerHTML='';save();gyRender()}
+function gyPB(id){
+  const x=gyFind(id);if(!x)return;
+  $('#md').innerHTML=`<div class="modal" onclick="if(event.target===this)this.remove()"><div class="box"><b style="font-size:15px">New PB · ${esc(x.name)}</b><p>${gyCur(x)?'Current: '+gyV(x,gyCur(x))+'. ':''}Older PBs stay in History.</p>${gyForm()}<div class="btns"><button class="t" onclick="gyPBSave('${id}')">Save</button><button class="t" onclick="$('#md').innerHTML=''">Cancel</button></div></div></div>`;
+  gyUi(x.u);setTimeout(()=>{const i=$('#gyv');if(i)i.focus()},0);
+}
+function gyPBSave(id){const x=gyFind(id);if(!x)return;const e=gyEntry(x.u);if(!e)return;x.h.push(e);x.h.sort((a,b)=>a.t-b.t);$('#md').innerHTML='';save();gyRender()}
+function gyHist(id){
+  const x=gyFind(id);if(!x)return;
+  $('#md').innerHTML=`<div class="modal" onclick="if(event.target===this)this.remove()"><div class="box" style="max-height:80vh;overflow:auto"><b style="font-size:15px">${esc(x.name)} · history</b>${x.h.length?x.h.slice().reverse().map(e=>`<div class="slrow"><div><b style="font-size:14px">${gyV(x,e)}</b><span class="tks">${fd(e.t,1)}</span></div><button class="x" onclick="gyEnt('${id}','${e.id}')" aria-label="Delete">×</button></div>`).join(''):'<p>No entries.</p>'}<div class="btns"><button class="t" onclick="$('#md').innerHTML=''">Close</button></div></div></div>`;
+}
+function gyEnt(id,eid){const x=gyFind(id);if(!x||!confirm('Delete this entry?'))return;x.h=x.h.filter(e=>e.id!==eid);save();gyRender();if(x.h.length)gyHist(id);else $('#md').innerHTML=''}
 
 function flush(){if(LS.getItem('pri_dirty')){clearTimeout(timer);push()}} // push at once when the page is hidden/closed or the connection returns
 addEventListener('pagehide',flush);addEventListener('online',flush);
