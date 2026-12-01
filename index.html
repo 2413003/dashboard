@@ -1161,7 +1161,7 @@ const GY=()=>{const G=data.gym||(data.gym={ex:[]});if(!G.ex)G.ex=[];return G};
 const gyW=u=>u==='kg'||u==='lb';
 const gn=n=>(+(+n).toFixed(2)).toString();
 const gyRp=e=>e.r==null?[]:[].concat(e.r); // reps per set: older entries hold one number, newer ones a list
-const gyV=(x,e)=>(gyW(x.u)&&gyRp(e).length?gyRp(e).join(', ')+' × ':'')+gn(e.v)+' '+x.u; // reps first, then weight
+const gyV=(x,e)=>(gyW(x.u)&&gyRp(e).length?gyRp(e).join(', ')+' reps at ':'')+gn(e.v)+' '+x.u; // reps first, then weight
 const gyAgo=t=>{const n=Math.round((d0(dk(Date.now()))-d0(dk(t)))/864e5);return n<=0?'Today':n===1?'Yesterday':n<30?n+' days ago':n<365?Math.round(n/30)+' months ago':(n/365).toFixed(1).replace(/\.0$/,'')+' years ago'};
 const gyCur=x=>x.h.length?x.h[x.h.length-1]:null;
 const gySlug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-');
@@ -1187,11 +1187,11 @@ function gyRender(){
     m.innerHTML=`<div class="tkw"><div class="gyg">`+GYG.map(x=>{const l=gyList(x),n=l.filter(y=>y.h.length).length;return `<button class="gyt" style="--c:${x.c}" onclick="gyOpen('${x.id}')"><span class="gyi">${gyIc(x)}</span><b>${x.n}</b><span class="tks">${n?n+' of '+l.length+' PBs set':l.length+' exercises'}</span></button>`}).join('')+`</div></div>`;
     return}
   if(!e){
-    m.innerHTML=`<div class="tkw">`+gyList(g).map(x=>{const c=gyCur(x);return `<div class="card gyr" style="--c:${g.c}" onclick="gyPick('${x.id}')"><div><b style="font-size:15px">${esc(x.name)}</b><span class="tks">${c?fd(c.t,1)+' · '+gyAgo(c.t):'No PB yet'}</span></div><span class="fv" style="${c?'':'color:var(--mu);font-weight:400'}">${c?gyV(x,c):'Set'}</span></div>`}).join('')+`<button class="t add" style="align-self:flex-start" onclick="gyNew()">+ Add exercise</button></div>`;
+    m.innerHTML=`<div class="tkw">`+gyList(g).map(x=>{const c=gyCur(x);return `<div class="card gyr" style="--c:${g.c}" onclick="gyPick('${x.id}')"><div><b style="font-size:15px">${esc(x.name)}</b></div><span class="fv" style="${c?'':'color:var(--mu);font-weight:400'}">${c?gyV(x,c):'Set'}</span></div>`}).join('')+`<button class="t add" style="align-self:flex-start" onclick="gyNew()">+ Add exercise</button></div>`;
     return}
   const c=gyCur(e),p=e.h.length>1?e.h[e.h.length-2]:null;
   m.innerHTML=`<div class="tkw"><div class="card fe" style="--c:${g.c}"><span class="fc-ch">${esc(g.n)} · Personal best</span>`+
-    (c?`${gyW(e.u)&&gyRp(c).length?`<span class="big" style="font-size:36px">${gyRp(c).join(' · ')} reps</span><span class="fv">${gn(c.v)} ${e.u}</span>`:`<span class="big" style="font-size:40px">${gn(c.v)} ${e.u}</span>`}<span class="tks">${fd(c.t,1)} · ${gyAgo(c.t)}</span>${p?`<span class="tks">Previous: ${gyV(e,p)} · ${fd(p.t,1)}</span>`:''}`:`<span class="tks">No personal best logged yet.</span>`)+
+    (c?`${gyW(e.u)&&gyRp(c).length?`<span class="big" style="font-size:36px">${gyRp(c).join(' · ')} reps</span><span class="fv">at ${gn(c.v)} ${e.u}</span>`:`<span class="big" style="font-size:40px">${gn(c.v)} ${e.u}</span>`}<span class="tks">${fd(c.t,1)} · ${gyAgo(c.t)}</span>${p?`<span class="tks">Previous: ${gyV(e,p)} · ${fd(p.t,1)}</span>`:''}`:`<span class="tks">No personal best logged yet.</span>`)+
     `<div class="tkq"><button class="t" onclick="gyPB('${e.id}')">${c?'New PB':'Set PB'}</button></div></div>`+
     (e.h.length?`<div class="card fe"><b>History</b>${e.h.slice().reverse().map(y=>`<div class="slrow"><div><b style="font-size:14px">${gyV(e,y)}</b><span class="tks">${fd(y.t,1)}</span></div><button class="x" onclick="gyEnt('${e.id}','${y.id}')" aria-label="Delete">×</button></div>`).join('')}</div>`:'')+
     `<div class="card fe"><span class="tks">Unit</span><select class="gys" onchange="gyUnit('${e.id}',this.value)">${GYU.map(u=>`<option ${u===e.u?'selected':''}>${u}</option>`).join('')}</select>${e.custom?`<button class="t" style="color:#d9534f;margin-top:8px" onclick="gyDel('${e.id}')">Delete exercise</button>`:''}</div></div>`;
