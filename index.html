@@ -215,6 +215,16 @@ textarea.tx.sln{font-size:16px;min-height:72px}
 .slr{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
 .slr input{font-size:16px}
 .gys{background:#181a1f;border:1px solid var(--ln);color:var(--fg);font:inherit;font-size:16px;padding:9px 8px;border-radius:8px}
+.gyg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.gyt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:18px 10px;border-radius:14px;background:#181a1f;border:1px solid var(--ln);cursor:pointer;color:var(--fg);font:inherit}
+.gyt:hover{background:#1f2128}
+.gyt b{font-size:15px;font-weight:600}
+.gyi{width:88px;height:88px;border-radius:18px;background:#101114;overflow:hidden;display:block}
+.gyr{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.gyr:hover{border-color:var(--mu)}
+.gyr>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.gyr .fv{font-size:16px;white-space:nowrap}
+.box input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:42px;text-align:left}
 </style>
 </head>
 <body>
@@ -1132,62 +1142,87 @@ function slPaint(){ // fills the duration line, the 7-night stats, the 14-night 
   }
 }
 
-// ===== GYM: current personal bests per exercise, with the date each was achieved =====
+// ===== GYM: personal bests by muscle group > exercise > details =====
 const GYU=['kg','lb','reps','sec','min','km'];
-let gyEdit=false;
-const GY=()=>{const G=data.gym||(data.gym={ex:[]});if(!G.ex)G.ex=[];G.ex.forEach(x=>{if(!x.h)x.h=[]});return G};
+// Body outlines: polygon data from react-body-highlighter (MIT licence, github.com/giavinh79/react-body-highlighter)
+const GYB={"a":{"chest":["51.8 41.6 51 55.1 58 58 67.8 55.5 70.6 47.3 62 41.6","29.8 46.5 31.4 55.5 40.8 58 48.2 55.1 47.8 42 37.6 42"],"obliques":["68.6 63.3 67.3 57.1 58.8 59.6 60 64.1 60.4 83.3 65.7 78.8 66.5 69.8","33.9 78.4 33.1 71.8 31 63.3 32.2 57.1 40.8 59.2 39.2 63.3 39.2 83.7"],"abs":["56.3 59.2 58 64.1 58.4 78 58.4 92.7 56.3 98.4 55.1 104.1 51.4 107.8 51 84.5 50.6 67.3 51 57.1","43.7 58.8 48.6 57.1 49 67.3 48.6 84.5 48.2 107.3 44.5 103.7 40.8 91.4 40.8 78.4 41.2 64.5"],"biceps":["16.7 68.2 18 71.4 22.9 66.1 29 53.9 27.8 49.4 20.4 55.9","71.4 49.4 70.2 54.7 76.3 66.1 81.6 71.8 82.9 69 78.8 55.5"],"triceps":["69.4 55.5 69.4 61.6 75.9 72.7 77.6 70.2 75.5 67.3","22.4 69.4 29.8 55.5 29.8 60.8 22.9 73.1"],"neck":["55.5 23.7 50.6 33.5 50.6 39.2 61.6 40 70.6 44.9 69.4 36.7 63.3 35.1 58.4 30.6","29 44.9 30.2 37.1 36.3 35.1 41.2 30.2 44.5 24.5 49 33.9 48.6 39.2 38 39.6"],"front_deltoids":["78.4 53.1 79.6 47.8 79.2 41.2 75.9 38 71 36.3 72.2 42.9 71.4 47.3","28.2 47.3 21.2 53.1 20 47.8 20.4 40.8 24.5 37.1 28.6 37.1 26.9 43.3"],"head":["42.4 2.9 40 11.8 42 19.6 46.1 23.3 49.8 25.3 54.7 22.4 57.6 19.2 59.2 10.2 57.1 2.4 49.8 0"],"abductors":["52.7 110.2 54.3 124.9 60 110.2 62 100 64.9 94.3 60 92.7 56.7 104.5","47.8 110.6 44.9 125.3 42 115.9 40.4 113.1 39.6 107.3 38 102.4 34.7 93.9 39.6 92.2 41.6 99.2 43.7 105.3"],"quadriceps":["34.7 98.8 37.1 108.2 37.1 127.8 34.3 137.1 31 132.7 29.4 120 28.2 111.4 29.4 100.8 32.2 94.7","63.3 105.7 64.5 100 66.9 94.7 70.2 101.2 71 111.8 68.2 133.1 65.3 137.6 62.4 128.6 62 111.4","38.8 129.4 38.4 112.2 41.2 118.4 44.5 129.4 42.9 135.1 40 146.1 36.3 146.5 35.5 140","59.6 145.7 55.5 129 60.8 113.9 61.2 130.2 64.1 139.6 62.9 146.5","32.7 138.4 26.5 145.7 25.7 136.7 25.7 127.3 26.9 114.3 29.4 133.5","71.8 113.1 73.9 124.1 73.9 140.4 72.7 145.7 66.5 138.4 70.2 133.5"],"knees":["33.9 140 34.7 143.3 35.5 147.3 36.3 151 35.1 156.7 29.8 156.7 27.3 152.7 27.3 147.3 30.2 144.1","65.7 140 72.2 147.8 72.2 152.2 69.8 157.1 64.9 156.7 62.9 151"],"calves":["71.4 160.4 73.5 153.5 76.7 161.2 79.6 167.8 78.4 187.8 79.6 195.5 74.7 195.5","24.9 194.7 27.8 164.9 28.2 160.4 26.1 154.3 24.9 157.6 22.4 161.6 20.8 167.8 22 188.2 20.8 195.5","72.7 195.1 69.8 159.2 65.3 158.4 64.1 162.4 64.1 165.3 65.7 177.1","35.5 158.4 35.9 162.4 35.9 166.9 35.1 172.2 35.1 176.7 32.2 182 30.6 187.3 26.9 194.7 27.3 187.8 28.2 180.4 28.6 175.5 29 169.8 29.8 164.1 30.2 158.8"],"forearm":["6.1 88.6 10.2 75.1 14.7 70.2 16.3 74.3 19.2 73.5 4.5 97.6 0 100","84.5 69.8 83.3 73.5 80 73.1 95.1 98.4 100 100.4 93.5 89.4 89.8 76.3","77.6 72.2 77.6 77.6 80.4 84.1 85.3 89.8 92.2 101.2 94.7 99.6","6.9 101.2 13.5 90.6 18.8 84.1 21.6 77.1 21.2 71.8 4.9 98.8"]},"p":{"head":["50.6 0 46 0.9 40.9 5.5 40.4 12.8 45.1 20 55.7 20 59.1 13.6 59.6 4.7 55.7 1.3"],"trapezius":["44.7 21.7 47.7 21.7 47.2 38.3 47.7 64.7 38.3 53.2 35.3 40.9 31.1 36.6 39.1 33.2 43.8 27.2","52.3 21.7 55.7 21.7 56.6 27.2 60.9 32.8 68.9 36.6 64.7 40.4 61.7 53.2 52.3 64.7 53.2 38.3"],"back_deltoids":["29.4 37 23 39.1 17.4 44.3 18.3 53.6 24.3 49.4 27.2 46.4","71.1 37 78.3 39.6 82.6 44.7 81.7 53.6 74.9 48.9 72.3 45.1"],"upper_back":["31.1 38.7 28.1 48.9 28.5 55.3 34 75.3 47.2 71.1 47.2 66.4 36.6 54 33.6 41.3","68.9 38.7 71.9 49.4 71.5 56.2 66 75.3 52.8 71.1 52.8 66.4 63.4 54.5 66.4 41.7"],"triceps":["26.8 49.8 17.9 55.7 14.5 72.3 16.6 81.7 21.7 63.8 26.8 55.7","73.6 50.2 82.1 55.7 86 73.2 83.4 82.1 77.9 63 73.2 55.7","26.8 58.3 26.8 68.5 23 75.3 19.1 77.4 22.6 65.5","72.8 58.3 77 64.7 80.4 77.4 76.6 75.3 72.8 68.9"],"lower_back":["47.7 72.8 34.5 77 35.3 83.4 49.4 102.1 46.8 83","52.3 72.8 65.5 77 64.7 83.4 50.6 102.1 53.2 83.8"],"forearm":["86.4 75.7 91.1 83.4 93.2 94 100 106.4 96.2 104.3 88.1 89.4 84.3 83.8","13.6 75.7 8.9 83.8 6.8 93.6 0 106.4 3.8 104.3 12.3 88.5 15.7 83","81.3 79.6 77.4 77.9 79.1 84.7 91.1 103.8 93.2 108.9 94.5 104.7","18.7 79.6 22.1 77.9 20.9 84.3 9.4 103 6.8 108.5 5.1 104.7"],"gluteal":["44.7 99.6 30.2 108.5 29.8 118.7 31.5 126 47.2 121.3 49.4 114.9","55.3 99.1 51.1 114.5 52.3 120.9 68.1 126 69.8 119.1 69.4 108.5"],"abductor":["48.1 123 44.7 123 41.3 125.5 45.1 144.3 48.5 135.7 48.9 129.4","51.9 122.6 55.7 123.4 59.1 126 54.9 144.3 51.9 136.2 51.1 129.4"],"hamstring":["28.9 122.1 31.1 129.4 36.6 126 35.3 135.3 34.5 150.2 29.4 158.3 28.9 146.8 27.7 141.3 27.2 131.5","71.5 121.7 69.4 128.9 63.8 126 65.5 136.6 66.4 150.2 71.1 158.3 71.5 147.7 72.8 142.1 73.6 131.9","38.7 125.5 44.3 146 40.4 166.8 36.2 152.8 37 135.3","61.7 125.5 63.4 136.2 64.3 153.2 60 166.8 56.2 146.4"],"knees":["34.5 153.2 31.1 159.1 33.6 166.4 37.4 162.6","66.4 153.6 63 163 66.8 166.4 69.4 159.1"],"calves":["29.4 160.4 28.5 167.2 24.7 179.6 23.8 192.8 25.5 197 28.5 193.2 29.8 180 31.9 171.1 31.9 166.8","37.4 165.1 35.3 167.7 33.2 171.9 31.1 180.4 30.2 191.9 34 200 38.7 190.6 39.1 168.9","63 165.1 61.3 168.5 61.7 190.6 66.4 199.6 70.6 191.9 68.9 179.6 66.8 170.2","70.6 160.4 72.3 168.5 75.7 179.1 76.6 192.8 74.5 196.6 72.3 193.6 70.6 179.6 68.1 168.1"],"left_soleus":["28.5 195.7 30.2 195.7 33.6 201.7 30.6 220 28.5 213.6 26.8 198.3"],"right_soleus":["69.8 195.7 71.9 195.7 73.6 198.3 71.9 213.2 70.2 219.6 67.2 202.1"]}};
+const GYBC='#3a3e49';
+const GYG=[
+{id:"chest",n:"Chest",c:"#e0765b",v:"a",m:["chest"],vb:"14 14 72 72",x:[["Bench press","kg"],["Push-ups","reps"]]},
+{id:"back",n:"Back",c:"#5b9bd5",v:"p",m:["upper_back","trapezius","lower_back"],vb:"14 14 72 90",x:[["Deadlift","kg"],["Pull-ups","reps"],["Barbell row","kg"],["Lat pulldown","kg"],["Seated cable row","kg"]]},
+{id:"shoulders",n:"Shoulders",c:"#d9a441",v:"a",m:["front_deltoids"],vb:"10 8 80 68",x:[["Overhead press","kg"],["Dumbbell shoulder press","kg"],["Lateral raise","kg"],["Face pull","kg"]]},
+{id:"biceps",n:"Biceps",c:"#5fb87a",v:"a",m:["biceps"],vb:"4 28 92 64",x:[["Dumbbell curl","kg"]]},
+{id:"triceps",n:"Triceps",c:"#c77dba",v:"p",m:["triceps"],vb:"4 28 92 64",x:[["Tricep pushdown","kg"],["Skull crusher","kg"],["Close-grip bench press","kg"],["Overhead tricep extension","kg"]]},
+{id:"legs",n:"Legs",c:"#4fb8b0",v:"a",m:["quadriceps","abductors"],vb:"16 84 68 110",x:[["Squat","kg"],["Leg press","kg"],["Romanian deadlift","kg"],["Hip thrust","kg"],["Lunges","kg"],["Leg extension","kg"],["Leg curl","kg"],["Calf raise","kg"]]},
+{id:"core",n:"Core",c:"#9a8cf0",v:"a",m:["abs","obliques"],vb:"18 42 64 80",x:[["Plank","sec"],["Hanging leg raise","reps"],["Cable crunch","kg"],["Ab wheel","reps"]]}
+];
+let gyG=null,gyX=null; // open muscle group, open exercise
+const GY=()=>{const G=data.gym||(data.gym={ex:[]});if(!G.ex)G.ex=[];return G};
 const gyW=u=>u==='kg'||u==='lb';
 const gn=n=>(+(+n).toFixed(2)).toString();
 const gyV=(x,e)=>gn(e.v)+' '+x.u+(e.r&&gyW(x.u)?' × '+e.r:'');
 const gyAgo=t=>{const n=Math.round((d0(dk(Date.now()))-d0(dk(t)))/864e5);return n<=0?'Today':n===1?'Yesterday':n<30?n+' days ago':n<365?Math.round(n/30)+' months ago':(n/365).toFixed(1).replace(/\.0$/,'')+' years ago'};
 const gyCur=x=>x.h.length?x.h[x.h.length-1]:null;
-const gyFind=id=>GY().ex.find(x=>x.id===id);
+const gySlug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const gyGrp=id=>GYG.find(g=>g.id===id);
+const gyIc=g=>`<svg viewBox="${g.vb}" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">`+Object.entries(GYB[g.v]).map(([k,pl])=>pl.map(p=>`<polygon points="${p}" fill="${g.m.includes(k)?g.c:GYBC}"/>`).join('')).join('')+`</svg>`;
+function gyList(g){ // built-in exercises first, then your own; a built-in is only saved once you log a PB
+  const E=GY().ex,out=[];
+  g.x.forEach(([n,u])=>{const id=g.id+':'+gySlug(n),r=E.find(e=>e.id===id)||{id,g:g.id,name:n,u,h:[]};r.h=r.h||[];out.push(r)});
+  E.filter(e=>e.g===g.id&&e.custom).forEach(e=>{e.h=e.h||[];out.push(e)});
+  return out}
+function gyGet(id){
+  const E=GY().ex;let e=E.find(x=>x.id===id);
+  if(!e)for(const g of GYG){const p=g.x.find(([n])=>g.id+':'+gySlug(n)===id);if(p){e={id,g:g.id,name:p[0],u:p[1],h:[]};E.push(e);break}}
+  if(e&&!e.h)e.h=[];
+  return e||null}
 function gyRender(){
-  const G=GY(),m=$('#mn');
-  $('#hd').innerHTML=`<h1>Gym</h1><button class="t ic" onclick="gyNew()" title="Add exercise" aria-label="Add exercise"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="t ic ${gyEdit?'on':''}" onclick="gyEd()" title="${gyEdit?'Done':'Edit'}">${gyEdit?CHECK:PEN}</button>${GRIDB}<span class="dot" onclick="settings()"></span>`;
+  const g=gyG?gyGrp(gyG):null,e=g&&gyX?gyGet(gyX):null;
+  if(!e)gyX=null;
+  $('#hd').innerHTML=`<h1>${g?`<button class="back" onclick="gyBack()">‹</button>${esc(e?e.name:g.n)}`:'Gym'}</h1>${GRIDB}<span class="dot" onclick="settings()"></span>`;
   dots();
-  if(!G.ex.length){m.innerHTML=`<div class="tkw"><div class="card" style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><span class="tks">Add an exercise with your current personal best and the date you hit it.</span><button class="t" onclick="gyNew()">+ Add your first exercise</button></div></div>`;return}
-  if(gyEdit){
-    m.innerHTML=`<div class="tkw">`+G.ex.map(x=>`<div class="slr"><input value="${esc(x.name)}" placeholder="Exercise" enterkeyhint="done" onkeydown="if(event.key==='Enter')this.blur()" onchange="gyRen('${x.id}',this.value)"><select class="gys" onchange="gyUnit('${x.id}',this.value)">${GYU.map(u=>`<option ${u===x.u?'selected':''}>${u}</option>`).join('')}</select><button class="x" onclick="gyDel('${x.id}')" aria-label="Delete">×</button></div>`).join('')+`<button class="t add" onclick="gyNew()" style="align-self:flex-start">+ Add exercise</button></div>`;
+  const m=$('#mn');
+  if(!g){
+    m.innerHTML=`<div class="tkw"><div class="gyg">`+GYG.map(x=>{const l=gyList(x),n=l.filter(y=>y.h.length).length;return `<button class="gyt" style="--c:${x.c}" onclick="gyOpen('${x.id}')"><span class="gyi">${gyIc(x)}</span><b>${x.n}</b><span class="tks">${n?n+' of '+l.length+' PBs set':l.length+' exercises'}</span></button>`}).join('')+`</div></div>`;
     return}
-  const l=G.ex.slice().sort((a,b)=>((gyCur(b)||{t:0}).t)-((gyCur(a)||{t:0}).t));
-  m.innerHTML=`<div class="tkw">`+l.map(x=>{
-    const c=gyCur(x),p=x.h.length>1?x.h[x.h.length-2]:null;
-    return `<div class="card fe" style="--c:#5fb87a"><b style="font-size:16px">${esc(x.name)||'Untitled'}</b>`+
-      (c?`<span class="big" style="font-size:30px">${gyV(x,c)}</span><span class="tks">${fd(c.t,1)} · ${gyAgo(c.t)}</span>${p?`<span class="tks">Previous: ${gyV(x,p)} · ${fd(p.t,1)}</span>`:''}`:`<span class="tks">No personal best logged yet.</span>`)+
-      `<div class="tkq"><button class="t" onclick="gyPB('${x.id}')">New PB</button>${x.h.length?`<button class="t" onclick="gyHist('${x.id}')">History</button>`:''}</div></div>`}).join('')+`</div>`;
+  if(!e){
+    m.innerHTML=`<div class="tkw">`+gyList(g).map(x=>{const c=gyCur(x);return `<div class="card gyr" style="--c:${g.c}" onclick="gyPick('${x.id}')"><div><b style="font-size:15px">${esc(x.name)}</b><span class="tks">${c?fd(c.t,1)+' · '+gyAgo(c.t):'No PB yet'}</span></div><span class="fv" style="${c?'':'color:var(--mu);font-weight:400'}">${c?gyV(x,c):'Set'}</span></div>`}).join('')+`<button class="t add" style="align-self:flex-start" onclick="gyNew()">+ Add exercise</button></div>`;
+    return}
+  const c=gyCur(e),p=e.h.length>1?e.h[e.h.length-2]:null;
+  m.innerHTML=`<div class="tkw"><div class="card fe" style="--c:${g.c}"><span class="fc-ch">${esc(g.n)} · Personal best</span>`+
+    (c?`<span class="big" style="font-size:40px">${gyV(e,c)}</span><span class="tks">${fd(c.t,1)} · ${gyAgo(c.t)}</span>${p?`<span class="tks">Previous: ${gyV(e,p)} · ${fd(p.t,1)}</span>`:''}`:`<span class="tks">No personal best logged yet.</span>`)+
+    `<div class="tkq"><button class="t" onclick="gyPB('${e.id}')">${c?'New PB':'Set PB'}</button></div></div>`+
+    (e.h.length?`<div class="card fe"><b>History</b>${e.h.slice().reverse().map(y=>`<div class="slrow"><div><b style="font-size:14px">${gyV(e,y)}</b><span class="tks">${fd(y.t,1)}</span></div><button class="x" onclick="gyEnt('${e.id}','${y.id}')" aria-label="Delete">×</button></div>`).join('')}</div>`:'')+
+    `<div class="card fe"><span class="tks">Unit</span><select class="gys" onchange="gyUnit('${e.id}',this.value)">${GYU.map(u=>`<option ${u===e.u?'selected':''}>${u}</option>`).join('')}</select>${e.custom?`<button class="t" style="color:#d9534f;margin-top:8px" onclick="gyDel('${e.id}')">Delete exercise</button>`:''}</div></div>`;
 }
-function gyEd(){gyEdit=!gyEdit;gyRender()}
-function gyRen(id,v){const x=gyFind(id);if(x){x.name=v.trim();save()}}
-function gyUnit(id,v){const x=gyFind(id);if(x){x.u=v;save()}}
-function gyDel(id){const x=gyFind(id);if(!x||!confirm('Delete "'+(x.name||'Untitled')+'" and all its personal bests?'))return;data.gym.ex=GY().ex.filter(e=>e.id!==id);save();gyRender()}
+function gyOpen(id){gyG=id;gyX=null;gyRender()}
+function gyPick(id){gyX=id;gyRender()}
+function gyBack(){if(gyX)gyX=null;else gyG=null;gyRender()}
+function gyUnit(id,v){const x=gyGet(id);if(x){x.u=v;save();gyRender()}}
+function gyDel(id){const x=gyGet(id);if(!x||!confirm('Delete "'+x.name+'" and all its personal bests?'))return;data.gym.ex=GY().ex.filter(e=>e.id!==id);gyX=null;save();gyRender()}
+function gyEnt(id,eid){const x=gyGet(id);if(!x||!confirm('Delete this entry?'))return;x.h=x.h.filter(e=>e.id!==eid);save();gyRender()}
 function gyUi(u){const r=$('#gyr');if(r)r.style.display=gyW(u)?'':'none'} // reps only make sense for weights
-function gyForm(){const t=dk(Date.now());return `<input id="gyv" type="number" inputmode="decimal" min="0" step="any" placeholder="Personal best"><input id="gyr" type="number" inputmode="numeric" min="1" placeholder="Reps (optional)"><input id="gyd" type="date" value="${t}" max="${t}">`}
 function gyEntry(u){
   const v=parseFloat($('#gyv').value),d=$('#gyd').value,r=parseInt($('#gyr').value);
   if(!(v>0)||!d){alert('Enter a personal best and a date.');return null}
   const e={id:uid(),t:new Date(d+'T12:00').getTime(),v};
   if(r>0&&gyW(u))e.r=r;
   return e}
+function gyPB(id){
+  const x=gyGet(id);if(!x)return;const t=dk(Date.now()),c=gyCur(x);
+  $('#md').innerHTML=`<div class="modal" onclick="if(event.target===this)this.remove()"><div class="box"><b style="font-size:15px">${esc(x.name)}</b><p>${c?'Current: '+gyV(x,c)+'. Older PBs stay in History.':'Enter your personal best and the day you achieved it.'}</p><input id="gyv" type="number" inputmode="decimal" min="0" step="any" placeholder="Personal best (${x.u})"><input id="gyr" type="number" inputmode="numeric" min="1" placeholder="Reps (optional)"><input id="gyd" type="date" value="${t}" max="${t}"><div class="btns"><button class="t" onclick="gyPBSave('${id}')">Save</button><button class="t" onclick="$('#md').innerHTML=''">Cancel</button></div></div></div>`;
+  gyUi(x.u);setTimeout(()=>{const i=$('#gyv');if(i)i.focus()},0);
+}
+function gyPBSave(id){const x=gyGet(id);if(!x)return;const e=gyEntry(x.u);if(!e)return;x.h.push(e);x.h.sort((a,b)=>a.t-b.t);$('#md').innerHTML='';save();gyRender()}
 function gyNew(){
-  $('#md').innerHTML=`<div class="modal" onclick="if(event.target===this)this.remove()"><div class="box"><b style="font-size:15px">New exercise</b><p>Enter your current personal best and the day you achieved it.</p><input id="gyn" placeholder="Exercise (e.g. Bench press)"><select id="gyu" onchange="gyUi(this.value)">${GYU.map(u=>`<option>${u}</option>`).join('')}</select>${gyForm()}<div class="btns"><button class="t" onclick="gySave()">Save</button><button class="t" onclick="$('#md').innerHTML=''">Cancel</button></div></div></div>`;
+  const g=gyGrp(gyG);if(!g)return;
+  $('#md').innerHTML=`<div class="modal" onclick="if(event.target===this)this.remove()"><div class="box"><b style="font-size:15px">Add a ${esc(g.n.toLowerCase())} exercise</b><input id="gyn" placeholder="Exercise name"><select id="gyu">${GYU.map(u=>`<option>${u}</option>`).join('')}</select><div class="btns"><button class="t" onclick="gySave()">Add</button><button class="t" onclick="$('#md').innerHTML=''">Cancel</button></div></div></div>`;
   setTimeout(()=>{const i=$('#gyn');if(i)i.focus()},0);
 }
 function gySave(){
   const nm=$('#gyn').value.trim();if(!nm){alert('Enter an exercise name.');return}
-  const u=$('#gyu').value,e=gyEntry(u);if(!e)return;
-  GY().ex.push({id:uid(),name:nm,u,h:[e]});$('#md').innerHTML='';save();gyRender()}
-function gyPB(id){
-  const x=gyFind(id);if(!x)return;
-  $('#md').innerHTML=`<div class="modal" onclick="if(event.target===this)this.remove()"><div class="box"><b style="font-size:15px">New PB · ${esc(x.name)}</b><p>${gyCur(x)?'Current: '+gyV(x,gyCur(x))+'. ':''}Older PBs stay in History.</p>${gyForm()}<div class="btns"><button class="t" onclick="gyPBSave('${id}')">Save</button><button class="t" onclick="$('#md').innerHTML=''">Cancel</button></div></div></div>`;
-  gyUi(x.u);setTimeout(()=>{const i=$('#gyv');if(i)i.focus()},0);
-}
-function gyPBSave(id){const x=gyFind(id);if(!x)return;const e=gyEntry(x.u);if(!e)return;x.h.push(e);x.h.sort((a,b)=>a.t-b.t);$('#md').innerHTML='';save();gyRender()}
-function gyHist(id){
-  const x=gyFind(id);if(!x)return;
-  $('#md').innerHTML=`<div class="modal" onclick="if(event.target===this)this.remove()"><div class="box" style="max-height:80vh;overflow:auto"><b style="font-size:15px">${esc(x.name)} · history</b>${x.h.length?x.h.slice().reverse().map(e=>`<div class="slrow"><div><b style="font-size:14px">${gyV(x,e)}</b><span class="tks">${fd(e.t,1)}</span></div><button class="x" onclick="gyEnt('${id}','${e.id}')" aria-label="Delete">×</button></div>`).join(''):'<p>No entries.</p>'}<div class="btns"><button class="t" onclick="$('#md').innerHTML=''">Close</button></div></div></div>`;
-}
-function gyEnt(id,eid){const x=gyFind(id);if(!x||!confirm('Delete this entry?'))return;x.h=x.h.filter(e=>e.id!==eid);save();gyRender();if(x.h.length)gyHist(id);else $('#md').innerHTML=''}
+  const e={id:uid(),g:gyG,name:nm,u:$('#gyu').value,custom:1,h:[]};
+  GY().ex.push(e);gyX=e.id;$('#md').innerHTML='';save();gyRender()}
 
 function flush(){if(LS.getItem('pri_dirty')){clearTimeout(timer);push()}} // push at once when the page is hidden/closed or the connection returns
 addEventListener('pagehide',flush);addEventListener('online',flush);
