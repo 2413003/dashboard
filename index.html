@@ -1160,7 +1160,8 @@ let gyG=null,gyX=null; // open muscle group, open exercise
 const GY=()=>{const G=data.gym||(data.gym={ex:[]});if(!G.ex)G.ex=[];return G};
 const gyW=u=>u==='kg'||u==='lb';
 const gn=n=>(+(+n).toFixed(2)).toString();
-const gyV=(x,e)=>gn(e.v)+' '+x.u+(e.r&&gyW(x.u)?' × '+e.r:'');
+const gyRp=e=>e.r==null?[]:[].concat(e.r); // reps per set: older entries hold one number, newer ones a list
+const gyV=(x,e)=>(gyW(x.u)&&gyRp(e).length?gyRp(e).join(', ')+' × ':'')+gn(e.v)+' '+x.u; // reps first, then weight
 const gyAgo=t=>{const n=Math.round((d0(dk(Date.now()))-d0(dk(t)))/864e5);return n<=0?'Today':n===1?'Yesterday':n<30?n+' days ago':n<365?Math.round(n/30)+' months ago':(n/365).toFixed(1).replace(/\.0$/,'')+' years ago'};
 const gyCur=x=>x.h.length?x.h[x.h.length-1]:null;
 const gySlug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-');
@@ -1190,7 +1191,7 @@ function gyRender(){
     return}
   const c=gyCur(e),p=e.h.length>1?e.h[e.h.length-2]:null;
   m.innerHTML=`<div class="tkw"><div class="card fe" style="--c:${g.c}"><span class="fc-ch">${esc(g.n)} · Personal best</span>`+
-    (c?`<span class="big" style="font-size:40px">${gyV(e,c)}</span><span class="tks">${fd(c.t,1)} · ${gyAgo(c.t)}</span>${p?`<span class="tks">Previous: ${gyV(e,p)} · ${fd(p.t,1)}</span>`:''}`:`<span class="tks">No personal best logged yet.</span>`)+
+    (c?`${gyW(e.u)&&gyRp(c).length?`<span class="big" style="font-size:36px">${gyRp(c).join(' · ')} reps</span><span class="fv">${gn(c.v)} ${e.u}</span>`:`<span class="big" style="font-size:40px">${gn(c.v)} ${e.u}</span>`}<span class="tks">${fd(c.t,1)} · ${gyAgo(c.t)}</span>${p?`<span class="tks">Previous: ${gyV(e,p)} · ${fd(p.t,1)}</span>`:''}`:`<span class="tks">No personal best logged yet.</span>`)+
     `<div class="tkq"><button class="t" onclick="gyPB('${e.id}')">${c?'New PB':'Set PB'}</button></div></div>`+
     (e.h.length?`<div class="card fe"><b>History</b>${e.h.slice().reverse().map(y=>`<div class="slrow"><div><b style="font-size:14px">${gyV(e,y)}</b><span class="tks">${fd(y.t,1)}</span></div><button class="x" onclick="gyEnt('${e.id}','${y.id}')" aria-label="Delete">×</button></div>`).join('')}</div>`:'')+
     `<div class="card fe"><span class="tks">Unit</span><select class="gys" onchange="gyUnit('${e.id}',this.value)">${GYU.map(u=>`<option ${u===e.u?'selected':''}>${u}</option>`).join('')}</select>${e.custom?`<button class="t" style="color:#d9534f;margin-top:8px" onclick="gyDel('${e.id}')">Delete exercise</button>`:''}</div></div>`;
@@ -1203,15 +1204,16 @@ function gyDel(id){const x=gyGet(id);if(!x||!confirm('Delete "'+x.name+'" and al
 function gyEnt(id,eid){const x=gyGet(id);if(!x||!confirm('Delete this entry?'))return;x.h=x.h.filter(e=>e.id!==eid);save();gyRender()}
 function gyUi(u){const r=$('#gyr');if(r)r.style.display=gyW(u)?'':'none'} // reps only make sense for weights
 function gyEntry(u){
-  const v=parseFloat($('#gyv').value),d=$('#gyd').value,r=parseInt($('#gyr').value);
+  const v=parseFloat($('#gyv').value),d=$('#gyd').value,r=($('#gyr').value.match(/\d+/g)||[]).map(Number).filter(n=>n>0);
+  if(gyW(u)&&!r.length){alert('Enter your reps.');return null}
   if(!(v>0)||!d){alert('Enter a personal best and a date.');return null}
   const e={id:uid(),t:new Date(d+'T12:00').getTime(),v};
-  if(r>0&&gyW(u))e.r=r;
+  if(r.length&&gyW(u))e.r=r;
   return e}
 function gyPB(id){
   const x=gyGet(id);if(!x)return;const t=dk(Date.now()),c=gyCur(x);
-  $('#md').innerHTML=`<div class="modal" onclick="if(event.target===this)this.remove()"><div class="box"><b style="font-size:15px">${esc(x.name)}</b><p>${c?'Current: '+gyV(x,c)+'. Older PBs stay in History.':'Enter your personal best and the day you achieved it.'}</p><input id="gyv" type="number" inputmode="decimal" min="0" step="any" placeholder="Personal best (${x.u})"><input id="gyr" type="number" inputmode="numeric" min="1" placeholder="Reps (optional)"><input id="gyd" type="date" value="${t}" max="${t}"><div class="btns"><button class="t" onclick="gyPBSave('${id}')">Save</button><button class="t" onclick="$('#md').innerHTML=''">Cancel</button></div></div></div>`;
-  gyUi(x.u);setTimeout(()=>{const i=$('#gyv');if(i)i.focus()},0);
+  $('#md').innerHTML=`<div class="modal" onclick="if(event.target===this)this.remove()"><div class="box"><b style="font-size:15px">${esc(x.name)}</b><p>${c?'Current: '+gyV(x,c)+'. Older PBs stay in History.':'Enter your personal best and the day you achieved it.'}</p><input id="gyr" inputmode="text" autocomplete="off" placeholder="Reps per set"><input id="gyv" type="number" inputmode="decimal" min="0" step="any" placeholder="${gyW(x.u)?'Weight':'Personal best'} (${x.u})"><input id="gyd" type="date" value="${t}" max="${t}"><div class="btns"><button class="t" onclick="gyPBSave('${id}')">Save</button><button class="t" onclick="$('#md').innerHTML=''">Cancel</button></div></div></div>`;
+  gyUi(x.u);setTimeout(()=>{const i=$(gyW(x.u)?'#gyr':'#gyv');if(i)i.focus()},0);
 }
 function gyPBSave(id){const x=gyGet(id);if(!x)return;const e=gyEntry(x.u);if(!e)return;x.h.push(e);x.h.sort((a,b)=>a.t-b.t);$('#md').innerHTML='';save();gyRender()}
 function gyNew(){
