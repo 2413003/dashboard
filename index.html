@@ -1151,8 +1151,8 @@ const GYG=[
 {id:"chest",n:"Chest",c:"#e0765b",v:"a",m:["chest"],vb:"14 14 72 72",x:[["Bench press","kg"],["Push-ups","reps"]]},
 {id:"back",n:"Back",c:"#5b9bd5",v:"p",m:["upper_back","trapezius","lower_back"],vb:"14 14 72 90",x:[["Deadlift","kg"],["Pull-ups","reps"],["Barbell row","kg"],["Lat pulldown","kg"],["Seated cable row","kg"]]},
 {id:"shoulders",n:"Shoulders",c:"#d9a441",v:"a",m:["front_deltoids"],vb:"10 8 80 68",x:[["Overhead press","kg"],["Dumbbell shoulder press","kg"],["Lateral raise","kg"],["Face pull","kg"]]},
-{id:"biceps",n:"Biceps",c:"#5fb87a",v:"a",m:["biceps"],vb:"4 28 92 64",x:[["Dumbbell curl","kg"]]},
-{id:"triceps",n:"Triceps",c:"#c77dba",v:"p",m:["triceps"],vb:"4 28 92 64",x:[["Tricep pushdown","kg"],["Skull crusher","kg"],["Close-grip bench press","kg"],["Overhead tricep extension","kg"]]},
+// Arms replaces the old Biceps and Triceps groups. "o" lists those old groups, and an exercise's third value is the group it came from: it keeps its saved id, so every PB logged before the merge still shows.
+{id:"arms",n:"Arms",c:"#5fb87a",v:"a",m:["biceps","triceps","forearm"],vb:"0 25 100 100",o:["biceps","triceps"],x:[["Dumbbell curl","kg","biceps"],["Tricep pushdown","kg","triceps"],["Skull crusher","kg","triceps"],["Close-grip bench press","kg","triceps"],["Overhead tricep extension","kg","triceps"],["Forearms exercise","kg"]]},
 {id:"legs",n:"Legs",c:"#4fb8b0",v:"a",m:["quadriceps","abductors"],vb:"16 84 68 110",x:[["Lunges","kg"],["Leg extension","kg"]]},
 {id:"core",n:"Core",c:"#9a8cf0",v:"a",m:["abs","obliques"],vb:"18 42 64 80",x:[["Plank","sec"],["Hanging leg raise","reps"],["Cable crunch","kg"],["Ab wheel","reps"]]}
 ];
@@ -1169,12 +1169,12 @@ const gyGrp=id=>GYG.find(g=>g.id===id);
 const gyIc=g=>`<svg viewBox="${g.vb}" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">`+Object.entries(GYB[g.v]).map(([k,pl])=>pl.map(p=>`<polygon points="${p}" fill="${g.m.includes(k)?g.c:GYBC}"/>`).join('')).join('')+`</svg>`;
 function gyList(g){ // built-in exercises first, then your own; a built-in is only saved once you log a PB
   const E=GY().ex,out=[];
-  g.x.forEach(([n,u])=>{const id=g.id+':'+gySlug(n),r=E.find(e=>e.id===id)||{id,g:g.id,name:n,u,h:[]};r.h=r.h||[];out.push(r)});
-  E.filter(e=>e.g===g.id&&e.custom).forEach(e=>{e.h=e.h||[];out.push(e)});
+  g.x.forEach(([n,u,o])=>{const id=(o||g.id)+':'+gySlug(n),r=E.find(e=>e.id===id)||{id,g:g.id,name:n,u,h:[]};r.h=r.h||[];out.push(r)});
+  E.filter(e=>(e.g===g.id||(g.o||[]).includes(e.g))&&e.custom).forEach(e=>{e.h=e.h||[];out.push(e)});
   return out}
 function gyGet(id){
   const E=GY().ex;let e=E.find(x=>x.id===id);
-  if(!e)for(const g of GYG){const p=g.x.find(([n])=>g.id+':'+gySlug(n)===id);if(p){e={id,g:g.id,name:p[0],u:p[1],h:[]};E.push(e);break}}
+  if(!e)for(const g of GYG){const p=g.x.find(([n,,o])=>(o||g.id)+':'+gySlug(n)===id);if(p){e={id,g:g.id,name:p[0],u:p[1],h:[]};E.push(e);break}}
   if(e&&!e.h)e.h=[];
   return e||null}
 function gyRender(){
@@ -1218,7 +1218,7 @@ function gyPB(id){
 function gyPBSave(id){const x=gyGet(id);if(!x)return;const e=gyEntry(x.u);if(!e)return;x.h.push(e);x.h.sort((a,b)=>a.t-b.t);$('#md').innerHTML='';save();gyRender()}
 function gyNew(){
   const g=gyGrp(gyG);if(!g)return;
-  $('#md').innerHTML=`<div class="modal" onclick="if(event.target===this)this.remove()"><div class="box"><b style="font-size:15px">Add a ${esc(g.n.toLowerCase())} exercise</b><input id="gyn" placeholder="Exercise name"><select id="gyu">${GYU.map(u=>`<option>${u}</option>`).join('')}</select><div class="btns"><button class="t" onclick="gySave()">Add</button><button class="t" onclick="$('#md').innerHTML=''">Cancel</button></div></div></div>`;
+  $('#md').innerHTML=`<div class="modal" onclick="if(event.target===this)this.remove()"><div class="box"><b style="font-size:15px">Add ${/^[aeiou]/i.test(g.n)?'an':'a'} ${esc(g.n.toLowerCase())} exercise</b><input id="gyn" placeholder="Exercise name"><select id="gyu">${GYU.map(u=>`<option>${u}</option>`).join('')}</select><div class="btns"><button class="t" onclick="gySave()">Add</button><button class="t" onclick="$('#md').innerHTML=''">Cancel</button></div></div></div>`;
   setTimeout(()=>{const i=$('#gyn');if(i)i.focus()},0);
 }
 function gySave(){
