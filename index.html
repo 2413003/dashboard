@@ -183,18 +183,15 @@ input[type=date]{color-scheme:dark}
 /* ---- Goals ---- */
 .box select{background:#181a1f;border:1px solid var(--ln);color:var(--fg);font:inherit;font-size:14px;padding:9px 10px;border-radius:8px;width:100%}
 .glw{font-size:13px;color:var(--mu);line-height:1.5;white-space:pre-wrap}
-/* ---- Vision ---- */
-.vsg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.vst{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 6px;border-radius:12px;background:#1c1e24}
-.vst b{font-size:13px;font-weight:600}
-.vsi{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
-.vss{font-size:11px;color:var(--mu);line-height:1.4}
-.vsl{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--c)}
-.vsi.lg{width:52px;height:52px;border-radius:12px;background:#fff;padding:5px}
-.vsi img{width:100%;height:100%;object-fit:contain;display:block}
-.vst.ed{cursor:pointer;outline:1px dashed var(--ln)}
-a.vst{color:inherit;text-decoration:none}
-a.vst:hover{background:#23252b}
+/* ---- Portfolio ---- */
+.pog{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:14px 6px;border-radius:12px;background:#1c1e24;color:inherit;text-decoration:none;min-width:0}
+.pot b{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+a.pot:hover{background:#23252b}
+.pot.ed{cursor:pointer;outline:1px dashed var(--ln)}
+.poi{width:52px;height:52px;border-radius:12px;background:#2a2d35;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;overflow:hidden;box-shadow:0 0 0 1px #ffffff1a}
+.poi.pol{background:#fff;padding:5px}
+.poi img{width:100%;height:100%;object-fit:contain;display:block}
 
 /* ---- Sleep ---- */
 input[type=time]{color-scheme:dark}
@@ -335,6 +332,7 @@ function render(){
   if(app==='reflect'){rfRender();return}
   if(app==='goals'){glRender();return}
   if(app==='vision'){vsRender();return}
+  if(app==='portfolio'){poRender();return}
   if(app==='sleep'){slRender();return}
   if(app==='gym'){gyRender();return}
   const c=cur();
@@ -708,7 +706,8 @@ const APPS=[
   {id:'goals',n:'Goals',i:SV('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>')},
   {id:'vision',n:'Vision',i:SV('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')},
   {id:'sleep',n:'Sleep',i:SV('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>')},
-  {id:'gym',n:'Gym',i:SV('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>')}
+  {id:'gym',n:'Gym',i:SV('<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>')},
+  {id:'portfolio',n:'Portfolio',i:SV('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/>')}
 ];
 function menu(){
   const o=$('#ap');if(o){o.remove();return}
@@ -1024,7 +1023,7 @@ function glSave(){
   $('#md').innerHTML='';save();glRender();
 }
 
-// ===== VISION: the 9-dot future, with a full-screen visualise mode =====
+// ===== VISION: the future in your own words, with a full-screen visualise mode =====
 const VTXT=`Hello me. Visualise it.
 
 I open my 9-dot menu and see MK Ride giving free taxis, MK Food giving free food, MK Chess giving free chess, and MK Fund investing in MK businesses and the community.
@@ -1032,30 +1031,13 @@ I open my 9-dot menu and see MK Ride giving free taxis, MK Food giving free food
 MK Fund is where the money is made. The other three build trust. Together they make me and my organisation the most trusted, reputable and liked person and organisation in MK, monopolising the taxi and food markets overnight and bringing me infinite money to manage through MK Fund, where the profit comes from.
 
 Future services: MK Help, which gives intel power, and MK Ads, which monopolises advertising in MK.`;
-const VAPPS=[['MK Ride','Free taxis','trust','R'],['MK Food','Free food','trust','F'],['MK Chess','Free chess','trust','C'],['MK Fund','Invests in MK businesses and community','profit','£'],['MK Help','Intel power','soon','H'],['MK Ads','All MK ads','soon','A']];
-const VC={trust:'#5fb87a',profit:'#d9a441',soon:'#8a8f9c'},VL={trust:'Builds trust',profit:'Makes the money',soon:'Future'};
 let vsEdit=false;
 const VS=()=>data.vision||(data.vision={text:VTXT});
-const VDEF={
-'MK Chess':'https://mkchess.co.uk/assets/images/image18.svg?v=5de59123',
-'MK Ride':'https://mkride.co.uk/assets/images/image01.png?v=560ff897',
-'MK Food':null
-};
-const VLINK={'MK Chess':'https://mkchess.co.uk','MK Food':'https://mkfood.co.uk','MK Ride':'https://mkride.co.uk'};
-let vsCur=null;
-const vsLogos=()=>VS().logos||(VS().logos={});
-const vsLogo=n=>vsLogos()[n]||VDEF[n]||null;
-const vsImg=a=>{const c=vsLogo(a[0]);return c?`<img src="${c}" alt="${a[0]} logo" onerror="this.replaceWith('${a[3]}')">`:a[3]};
-const vsTiles=ed=>`<div class="vsg">${VAPPS.map(a=>{const c=vsLogo(a[0]),k=VLINK[a[0]],tag=ed||!k?'div':'a',at=ed?`onclick="vsPick('${a[0]}')"`:k?`href="${k}" target="_blank" rel="noopener"`:'';return `<${tag} class="vst ${ed?'ed':''}" style="--c:${VC[a[2]]}" ${at}><span class="vsi ${c?'lg':''}">${vsImg(a)}</span><b>${a[0]}</b><span class="vss">${a[1]}</span><span class="vsl">${VL[a[2]]}</span>${ed?`<span class="vss">Tap to change logo</span>${vsLogos()[a[0]]?`<button class="t" onclick="event.stopPropagation();vsReset('${a[0]}')">Reset logo</button>`:''}`:''}</${tag}>`}).join('')}</div>`;
-function vsPng(f){return new Promise(res=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,192/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL('image/png'))};im.onerror=()=>res(null);im.src=u})}
-function vsPick(n){vsCur=n;$('#vsf').click()}
-async function vsSet(f){if(!f)return;const d=await vsPng(f);if(!d){alert('That file is not a valid image.');return}vsLogos()[vsCur]=d;save();vsRender()}
-function vsReset(n){delete vsLogos()[n];save();vsRender()}
 function vsRender(){
   $('#hd').innerHTML=`<h1>Vision</h1><button class="t ic ${vsEdit?'on':''}" onclick="vsEdit=!vsEdit;vsRender()" title="${vsEdit?'Done':'Edit'}">${vsEdit?CHECK:PEN}</button>${GRIDB}<span class="dot" onclick="settings()"></span>`;
   dots();
   const v=VS();
-  $('#mn').innerHTML=`<div class="tkw"><div class="card">${vsTiles(vsEdit)}</div><input id="vsf" type="file" accept="image/*" hidden onchange="vsSet(this.files[0]);this.value=''">
+  $('#mn').innerHTML=`<div class="tkw">
     ${vsEdit?`<textarea class="tx" oninput="VS().text=this.value;save();grow(this)">\n${esc(v.text)}</textarea>`:`<div class="tx">${esc(v.text)}</div>`}
     <button class="t" style="padding:12px" onclick="vsGo()">Visualise it</button></div>`;
   document.querySelectorAll('#mn textarea.tx').forEach(grow);
@@ -1064,10 +1046,43 @@ function vsGo(){
   if($('#vsv'))return;
   const z=document.createElement('div');z.id='vsv';
   z.style.cssText='position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:24px 20px 40px';
-  z.innerHTML=`<div style="max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:22px"><div style="display:flex;justify-content:flex-end"><button class="t" onclick="vsClose()">Close</button></div>${vsTiles()}<div class="tx" style="font-size:17px;line-height:1.9;border:0;background:none;padding:0">${esc(VS().text)}</div></div>`;
+  z.innerHTML=`<div style="max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:22px"><div style="display:flex;justify-content:flex-end"><button class="t" onclick="vsClose()">Close</button></div><div class="tx" style="font-size:17px;line-height:1.9;border:0;background:none;padding:0">${esc(VS().text)}</div></div>`;
   document.body.appendChild(z);
 }
 function vsClose(){const z=$('#vsv');if(z)z.remove()}
+
+// ===== PORTFOLIO: what is live, then what is in development, each as a 9-dot app grid =====
+// n: name · u: website · l: logo, a link or an SVG written here · b: background of a logo that fills its own square
+const SVGU=s=>'data:image/svg+xml,'+encodeURIComponent(s);
+const POL=[
+  {n:'Kaulto',u:'https://kaulto.com',l:'https://kaulto.com/assets/favicon-192.png',b:'#000'},
+  {n:'MK Chess',u:'https://mkchess.co.uk',l:'https://mkchess.co.uk/assets/images/image18.svg?v=5de59123'},
+  {n:'MK Ride',u:'https://mkride.co.uk',l:'https://mkride.co.uk/assets/images/image01.png?v=560ff897'},
+  {n:'MK Beta',u:'https://mkbeta.co.uk',l:SVGU('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1d1d1f"/><g fill="#fff">'+[16,32,48].map(y=>[16,32,48].map(x=>`<circle cx="${x}" cy="${y}" r="5"/>`).join('')).join('')+'</g></svg>'),b:'#1d1d1f'}
+];
+const POD=[
+  {n:'MK Food',u:'https://mkfood.co.uk',l:SVGU('<svg xmlns="http://www.w3.org/2000/svg" viewBox="87 95 840 840"><g fill="#0E2A47"><path d="M286 385H436V430A50 50 0 0 1 386 480H336A50 50 0 0 1 286 430Z"/><rect x="338" y="470" width="44" height="390" rx="22"/><rect x="285" y="170" width="34" height="250" rx="17"/><rect x="343" y="170" width="34" height="250" rx="17"/><rect x="401" y="170" width="34" height="250" rx="17"/><path d="M630 170H680A50 50 0 0 1 730 220V490A50 50 0 0 1 700 536V540H630Z"/><rect x="660" y="520" width="40" height="340" rx="20"/></g></svg>')},
+  {n:'MK Math',u:'https://2413003.github.io/mkmath-site/',l:SVGU('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 28 28"><path fill="#2348f0" d="M6 0h4v6h6v4h-6v6H6v-6H0V6h6z"/></svg>')},
+  {n:'MK Health',u:'https://mkhealth.co.uk',l:SVGU('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1f5bff"/><path d="M32 50S15 39.6 15 27a9.6 9.6 0 0 1 17-6.1A9.6 9.6 0 0 1 49 27c0 12.6-17 23-17 23z" fill="#fff"/></svg>'),b:'#1f5bff'},
+  {n:'MK Money'}
+];
+let poEdit=false,poCur=null;
+// logos you changed are kept in your account; ones you set when this grid was in Vision move here
+const PO=()=>{const P=data.portfolio||(data.portfolio={}),V=data.vision;if(!P.logos)P.logos={};if(V&&V.logos){P.logos=Object.assign(V.logos,P.logos);delete V.logos}return P};
+const poCh=n=>n.split(' ').pop()[0];
+function poErr(i){const s=i.parentNode;s.className='poi';s.removeAttribute('style');s.textContent=s.dataset.t} // a logo that won't load shows its letter
+const poTile=(x,ed)=>{const c=PO().logos[x.n],l=c||x.l,tag=ed||!x.u?'div':'a',at=ed?`onclick="poPick('${x.n}')"`:x.u?`href="${x.u}" target="_blank" rel="noopener"`:'';
+  return `<${tag} class="pot ${ed?'ed':''}" ${at}><span class="poi ${l?'pol':''}" data-t="${poCh(x.n)}" ${!c&&x.b?`style="background:${x.b};padding:0"`:''}>${l?`<img src="${l}" alt="" onerror="poErr(this)">`:poCh(x.n)}</span><b>${x.n}</b>${ed?`<span class="tks">Tap to change logo</span>${c?`<button class="t" onclick="event.stopPropagation();poReset('${x.n}')">Reset logo</button>`:''}`:''}</${tag}>`};
+const poGrid=(L,ed)=>`<div class="pog">${L.map(x=>poTile(x,ed)).join('')}</div>`;
+function poPng(f){return new Promise(res=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,192/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL('image/png'))};im.onerror=()=>res(null);im.src=u})}
+function poPick(n){poCur=n;$('#pof').click()}
+async function poSet(f){if(!f)return;const d=await poPng(f);if(!d){alert('That file is not a valid image.');return}PO().logos[poCur]=d;save();poRender()}
+function poReset(n){delete PO().logos[n];save();poRender()}
+function poRender(){
+  $('#hd').innerHTML=`<h1>Portfolio</h1><button class="t ic ${poEdit?'on':''}" onclick="poEdit=!poEdit;poRender()" title="${poEdit?'Done':'Edit'}">${poEdit?CHECK:PEN}</button>${GRIDB}<span class="dot" onclick="settings()"></span>`;
+  dots();
+  $('#mn').innerHTML=`<div class="tkw"><div class="card">${poGrid(POL,poEdit)}</div><div class="card slcd"><b>In development</b>${poGrid(POD,poEdit)}</div><input id="pof" type="file" accept="image/*" hidden onchange="poSet(this.files[0]);this.value=''"></div>`;
+}
 
 // ===== SLEEP: daily sleep log — when you slept, perceived quality, and the factors that influence it =====
 const SLF=[['caf','Caffeine after midday'],['alc','Alcohol'],['meal','Large meal close to bed'],['scr','Screens in bed'],['str','Stress or racing mind'],['ex','Exercised today'],['sun','Morning daylight'],['wind','Wind-down routine'],['env','Cool, dark, quiet room'],['nap','Daytime nap']];
