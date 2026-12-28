@@ -1176,8 +1176,8 @@ const GYG=[
 // Arms replaces the old Biceps and Triceps groups: "o" lists them, so exercises you added to either still show here.
 {id:"arms",n:"Arms",c:"#5fb87a",v:"a",m:["biceps","triceps","forearm"],vb:"0 25 100 100",o:["biceps","triceps"],x:[["Dumbbell curl","kg","biceps:dumbbell-curl"],["Tricep pushdown","kg","triceps:tricep-pushdown"],["Overhead tricep extension","kg","triceps:overhead-tricep-extension"],["Forearms exercise","kg"]]},
 {id:"legs",n:"Legs",c:"#4fb8b0",v:"a",m:["quadriceps","abductors"],vb:"16 84 68 110",x:[["Lunges","kg"],["Leg extension","kg"]]},
-// Fat loss replaces Core. "low" marks a group that is one lower-is-better weight, so it opens straight to it.
-{id:"fatloss",n:"Fat loss",c:"#9a8cf0",v:"a",m:Object.keys(GYB.a),vb:"0 0 100 100",low:1,x:[["Bodyweight","kg"]]}
+// Fat loss replaces Core. "low" marks a group that is one lower-is-better weight, so it opens straight to it. "d" is its description.
+{id:"fatloss",n:"Fat loss",c:"#9a8cf0",v:"a",m:Object.keys(GYB.a),vb:"0 0 100 100",low:1,d:"Optimal: get down to 85\u00a0kg as slowly as possible, then maintain that weight while gaining lean muscle.",x:[["Bodyweight","kg"]]}
 ];
 let gyG=null,gyX=null; // open muscle group, open exercise
 const GY=()=>{const G=data.gym||(data.gym={ex:[]});if(!G.ex)G.ex=[];return G};
@@ -1218,7 +1218,7 @@ function gyRender(){
   const c=gyCur(e),p=c&&gyCur(e,e.h.slice(0,e.h.indexOf(c)));
   m.innerHTML=`<div class="tkw"><div class="card fe" style="--c:${g.c}"><span class="fc-ch">${esc(g.n)} · Personal best</span>`+
     (c?`${gyS(e)&&gyRp(c).length?`<span class="big" style="font-size:36px">${gyRp(c).join(' · ')} reps</span>${gyW(e.u)&&c.v?`<span class="fv">at ${gn(c.v)} ${e.u}</span>`:''}`:`<span class="big" style="font-size:40px">${gn(c.v)} ${e.u}</span>`}<span class="tks">${fd(c.t,1)} · ${gyAgo(c.t)}</span>${p?`<span class="tks">Previous: ${gyV(e,p)} · ${fd(p.t,1)}</span>`:''}`:`<span class="tks">No personal best logged yet.</span>`)+
-    `<div class="tkq"><button class="t" onclick="gyPB('${e.id}')">${c?'New PB':'Set PB'}</button></div></div>`+
+    `<div class="tkq"><button class="t" onclick="gyPB('${e.id}')">${c?'New PB':'Set PB'}</button></div></div>`+(g.d?`<p class="card glw">${esc(g.d)}</p>`:'')+
     (e.h.length?`<div class="card fe"><b>History</b>${e.h.slice().reverse().map(y=>`<div class="slrow"><div><b style="font-size:14px">${gyV(e,y)}</b><span class="tks">${fd(y.t,1)}</span></div><button class="x" onclick="gyEnt('${e.id}','${y.id}')" aria-label="Delete">×</button></div>`).join('')}</div>`:'')+
     (gyLow(e)?'':`<div class="card fe"><span class="tks">Unit</span><select class="gys" onchange="gyUnit('${e.id}',this.value)">${GYU.map(u=>`<option ${u===e.u?'selected':''}>${u}</option>`).join('')}</select>${e.custom?`<button class="t" style="color:#d9534f;margin-top:8px" onclick="gyDel('${e.id}')">Delete exercise</button>`:''}</div>`)+`</div>`;
 }
